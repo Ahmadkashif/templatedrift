@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>templatedrift</title>
+<style>
+:root { --bg:#17201d; --panel:#1f2b27; --ink:#eef3ec; --soft:#a3b5aa; --line:#33433c; --clean:#b9e24a; --clash:#ff8b4a; --has:#4c6b5d; --gone:#3a4541; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Trebuchet MS", "Fira Sans", Ubuntu, sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:36px 24px 70px; }
+h1 { font-size:clamp(1.6rem, 4.4vw, 2.6rem); line-height:1.15; font-weight:600; margin:6px 0 14px; max-width:26ch; }
+h2 { font-size:1.15rem; margin:40px 0 6px; } p { margin:0 0 10px; max-width:66ch; } .soft { color:var(--soft); }
+.c { color:var(--clean); } .x { color:var(--clash); }
+.bar { display:flex; height:34px; margin:22px 0 10px; gap:3px; } .bar i { background:var(--clean); } .bar i + i { background:var(--clash); }
+.key { display:flex; flex-wrap:wrap; gap:4px 20px; font-size:.92rem; color:var(--soft); } .key i { display:inline-block; width:13px; height:13px; margin-right:7px; vertical-align:-2px; }
+.clean { background:var(--clean); } .clash { background:var(--clash); } .has { background:var(--has); } .gone { background:repeating-linear-gradient(45deg, var(--gone) 0 3px, var(--bg) 3px 6px); }
+.grid { margin-top:14px; --n:16; --cell:26px; } .row { display:grid; grid-template-columns:minmax(0,1fr) repeat(var(--n), var(--cell)); gap:2px; width:100%; }
+button.row { font:inherit; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; } button.row:hover .who { color:var(--clean); } button.row:focus-visible { outline:2px solid var(--clean); outline-offset:1px; }
+.who { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.88rem; line-height:19px; padding-right:10px; } .cell { height:18px; margin-bottom:2px; }
+.heads { height:190px; align-items:end; position:sticky; top:0; background:var(--bg); padding-bottom:6px; z-index:1; } .heads span { writing-mode:vertical-rl; transform:rotate(180deg); font-size:.78rem; color:var(--soft); white-space:nowrap; max-height:180px; overflow:hidden; justify-self:center; }
+.open { background:var(--panel); padding:14px 16px 16px; margin:4px 0 10px; } .open h3 { font-size:1rem; margin:16px 0 4px; overflow-wrap:anywhere; } .open h3 small { font-weight:400; color:var(--soft); }
+pre { margin:4px 0 8px; padding:8px 10px; background:var(--bg); border-left:4px solid var(--clean); font:13px/1.45 ui-monospace, "DejaVu Sans Mono", monospace; white-space:pre-wrap; overflow-wrap:anywhere; } pre.clean, pre.clash { background:var(--bg); } pre.clash { border-color:var(--clash); } pre del { color:var(--soft); text-decoration:none; display:block; } pre ins { text-decoration:none; display:block; }
+table { border-collapse:collapse; width:100%; margin-top:8px; } td, th { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; } th { font-weight:400; color:var(--soft); font-size:.88rem; } td:first-child, th:first-child { text-align:left; padding-left:0; overflow-wrap:anywhere; }
+.more { font:inherit; color:var(--clean); background:none; border:1px solid var(--clean); padding:7px 14px; margin-top:12px; cursor:pointer; }
+footer { margin-top:40px; border-top:1px solid var(--line); padding-top:14px; font-size:.92rem; color:var(--soft); }
+@media (max-width:760px) { main { padding:20px 14px 40px; } .grid { --cell:11px; } .row { gap:1px; } .who { font-size:.78rem; } .heads span { font-size:.62rem; } .heads { height:150px; } .heads span { max-height:145px; } td, th { padding:6px 4px; font-size:.86rem; } }
+</style></head><body><main id="app"></main>
+<script>
+const D = /*DATA*/null, S = D.summary, app = document.getElementById("app");
+const el = (t, p = {}, ...k) => { const e = document.createElement(t); for (const [a, v] of Object.entries(p)) a.startsWith("aria-") || a === "style" ? e.setAttribute(a, v) : e[a] = v; e.append(...k.filter(x => x != null && x !== "")); return e; };
+const n = x => x.toLocaleString("en-US"), pct = S.missing ? Math.round(100 * S.clean / S.missing) : 0;
+const behind = D.projects.filter(p => p.status === "behind").sort((a, b) => b.days - a.days || a.name.localeCompare(b.name)), cols = S.files.slice(0, 16).map(f => f.path);
+const kinds = f => f ? f.changes.map(c => c.kind) : [], look = f => { const k = kinds(f); return !k.length ? "" : k.includes("clash") ? "clash" : k.includes("clean") ? "clean" : k.includes("has it") ? "has" : "gone"; };
+const say = { clash:"needs a person", clean:"fits cleanly", has:"already in", gone:"file deleted by the project", "":"nothing missing" };
+const tail = p => p.split("/").slice(-1)[0];
+app.append(el("p", { className:"soft" }, D.title),
+  el("h1", {}, `${n(S.behind)} of ${n(S.projects)} projects are behind their template. `, S.missing ? el("span", { className:"c" }, `${pct}% of what they miss fits without touching a local edit.`) : ""),
+  S.missing ? el("div", { className:"bar", "aria-hidden":"true" }, el("i", { style:`flex:${S.clean}` }), S.clash ? el("i", { style:`flex:${S.clash}` }) : "") : "",
+  el("p", {}, el("b", { className:"c" }, n(S.clean)), " changes fit cleanly. ", el("b", { className:"x" }, n(S.clash)), " touch lines that the project has edited too, so a person must decide."),
+  el("p", { className:"soft" }, `In the middle case, the project's template version is ${n(S.median_days)} days older. ${n(S.current)} projects are up to date${S.unreadable ? ` and ${n(S.unreadable)} could not be checked` : ""}.`));
+if (behind.length) {
+  const grid = el("div", { className:"grid", style:`--n:${cols.length}` }, el("div", { className:"row heads" }, el("b", { style:"font-size:.88rem" }, "Oldest first"), ...cols.map(c => el("span", { title:c }, tail(c)))));
+  const detail = p => el("div", { className:"open" }, el("p", { className:"soft" }, `${p.name}: template version ${n(p.days)} days older. The lines below are the template's, not the project's.`),
+    ...p.files.filter(f => f.changes.some(c => c.kind === "clean" || c.kind === "clash")).flatMap(f => [el("h3", {}, f.path + " ", el("small", {}, f.action === "add" ? "new file" : f.action === "delete" ? "file to delete" : "")),
+      ...f.changes.filter(c => c.kind === "clean" || c.kind === "clash").slice(0, 5).map(c => el("pre", { className:c.kind }, ...c.old.map(l => el("del", {}, "- " + l.trimEnd())), ...c.new.map(l => el("ins", {}, "+ " + l.trimEnd())), c.more ? el("del", {}, `and ${c.more} more lines`) : "")),
+      f.changes.length > 5 ? el("p", { className:"soft" }, `and up to ${f.changes.length - 5} more changes in this file`) : ""]));
+  const row = p => { const by = Object.fromEntries(p.files.map(f => [f.path, f])); let box = null;
+    const b = el("button", { type:"button", className:"row", "aria-expanded":"false", onclick() { if (box) { box.remove(); box = null; } else b.after(box = detail(p)); b.setAttribute("aria-expanded", !!box); } }, el("span", { className:"who" }, p.name), ...cols.map(c => el("span", { className:"cell " + look(by[c]), title:`${c}: ${say[look(by[c])]}` })));
+    return b; };
+  const first = 40; grid.append(...behind.slice(0, first).map(row));
+  app.append(el("h2", {}, "The whole fleet at a glance"), el("p", { className:"soft" }, "One row for each project, one column for each file that the template has changed. Pick a row to see what is missing."),
+    el("div", { className:"key" }, ...[["clean", "all missing changes fit"], ["clash", "at least one needs a person"], ["has", "already in"], ["gone", "file deleted by the project"]].map(([k, t]) => el("span", {}, el("i", { className:k }), t))), grid);
+  if (behind.length > first) { const m = el("button", { type:"button", className:"more", onclick() { grid.append(...behind.slice(first).map(row)); m.remove(); } }, `Show the other ${behind.length - first} projects`); app.append(m); }
+  app.append(el("h2", {}, "Which files lag most"), el("table", {}, el("tr", {}, ...["File", "Projects", "Fit", "Need a person"].map(h => el("th", {}, h))),
+    ...S.files.slice(0, 12).map(f => el("tr", {}, el("td", {}, f.path), el("td", {}, n(f.projects)), el("td", { className:"c" }, n(f.clean)), el("td", { className:"x" }, n(f.clash))))));
+}
+app.append(el("footer", {}, el("p", {}, "\"Fits\" means that the project never edited those lines or the lines next to them. It does not mean that the change was tested. Run the project's checks before merging."), D.source ? el("p", {}, D.source) : null));
+if (location.hash === "#open") document.querySelectorAll("button.row")[7]?.click();
+</script></body></html>

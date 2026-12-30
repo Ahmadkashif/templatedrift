@@ -1,0 +1,19 @@
+[project]
+name = "templatedrift"
+version = "0.1.0"
+description = "Shows how far projects have drifted from the template that made them, and writes update patches that leave local changes alone."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Ahmad Kashif" }]
+dependencies = ["jinja2>=3.1"]
+
+[project.scripts]
+templatedrift = "templatedrift.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
